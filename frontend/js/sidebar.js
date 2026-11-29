@@ -36,19 +36,13 @@ window.logoutDreamCV = async (sessionExpired = false) => {
         saved = false;
     }
 
-    const token = localStorage.getItem("token");
-    if (token) {
-        try {
-            const response = await fetch(`${API_BASE}/api/logout`, {
-                method: "POST",
-                headers: { Authorization: `Bearer ${token}` }
-            });
-            if (!response.ok) {
-                console.error("Could not revoke session on the server:", await response.text());
-            }
-        } catch (error) {
-            console.error("Could not revoke session on the server:", error);
+    try {
+        if (window.CLERK_READY) {
+            const Clerk = await window.CLERK_READY;
+            await Clerk.signOut();
         }
+    } catch (error) {
+        console.error("Could not end Clerk session:", error);
     }
 
     localStorage.removeItem("token");
@@ -74,10 +68,15 @@ window.addEventListener("storage", (event) => {
 });
 
 if (!document.querySelector(".sidebar")) {
-    const token = localStorage.getItem("token");
-    if (!token) {
-        window.location.href = "login.html";
-    }
+    window.CLERK_READY
+        .then((Clerk) => {
+            if (!Clerk.user) {
+                window.location.href = "login.html";
+            }
+        })
+        .catch(() => {
+            window.location.href = "login.html";
+        });
 
     const currentPage =
         window.location.pathname.split("/").pop();

@@ -4,6 +4,7 @@ const helmet = require("helmet");
 const dotenv = require("dotenv");
 const path = require("path");
 const rateLimit = require("express-rate-limit");
+const { clerkMiddleware } = require("@clerk/express");
 
 dotenv.config({
     path: path.join(__dirname, ".env")
@@ -20,6 +21,7 @@ const resumeRoutes = require("./routes/resume");
 connectDB();
 
 const app = express();
+app.use(clerkMiddleware());
 
 // ======================
 // Proxy awareness

@@ -98,6 +98,16 @@ npm run dev
 
 Serve the `frontend/` folder with any static server (for example VS Code Live Server on port 5500). The frontend talks to `http://127.0.0.1:5000` automatically when opened from localhost.
 
+## Clerk authentication
+
+1. Create a Clerk application at the Clerk Dashboard.
+2. Enable Email/Password or the sign-in methods you want to offer.
+3. Add `http://127.0.0.1:5500/login.html` and `http://127.0.0.1:5500/register.html` as allowed redirect/sign-in URLs in Clerk.
+4. Set `CLERK_SECRET_KEY` in `backend/.env`.
+5. Set `CLERK_PUBLISHABLE_KEY` in both `backend/.env` and `frontend/js/config.js`.
+6. Run `backend/supabase/migrations/002_clerk_auth.sql` once in the Supabase SQL Editor.
+7. Restart the backend. Protected resume APIs accept Clerk session tokens in the `Authorization: Bearer ...` header.
+
 ## Deploying
 
 1. **Backend:** set `NODE_ENV=production`, a real `JWT_SECRET`, `DATABASE_URL` (Supabase PostgreSQL connection string), `FRONTEND_URL=https://your-site`, `TRUST_PROXY=1` (one proxy in front), and a verified Resend domain for `RESEND_FROM`.

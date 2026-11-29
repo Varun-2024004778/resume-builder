@@ -1,9 +1,13 @@
-const token = localStorage.getItem("token");
-
-if (!token) {
-    alert("Please login first.");
-    window.location.href = "login.html";
-}
+window.CLERK_READY
+    .then((Clerk) => {
+        if (!Clerk.user) {
+            alert("Please login first.");
+            window.location.href = "login.html";
+        }
+    })
+    .catch(() => {
+        window.location.href = "login.html";
+    });
 
 const logoutBtn = document.getElementById("logoutBtn");
 

@@ -7,19 +7,11 @@ const isProduction = () => process.env.NODE_ENV === "production";
  */
 function validateEnv() {
     const errors = [];
-    const secret = process.env.JWT_SECRET || "";
-
-    if (secret.length < 32) {
-        errors.push(
-            "JWT_SECRET must be at least 32 characters. Generate one with: " +
-            "node -e \"console.log(require('crypto').randomBytes(48).toString('hex'))\""
-        );
-    } else if (WEAK_SECRET_MARKERS.some((m) => secret.toLowerCase().includes(m))) {
-        errors.push("JWT_SECRET still contains the placeholder value from .env.example.");
-    }
-
     if (!process.env.DATABASE_URL) {
         errors.push("DATABASE_URL is not configured.");
+    }
+    if (!process.env.CLERK_SECRET_KEY) {
+        errors.push("CLERK_SECRET_KEY is not configured.");
     }
 
     if (isProduction()) {

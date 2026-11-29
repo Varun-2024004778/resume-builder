@@ -1,37 +1,50 @@
-const jwt = require("jsonwebtoken");
 const users = require("../repositories/users");
+const { getAuth } = require("@clerk/express");
 
 /**
- * Verifies the Bearer token AND that the account still exists and the token
- * has not been revoked (password reset bumps user.token_version).
+ * Verifies the Clerk session and maps it to the application user record.
  */
 module.exports = async function authenticateUser(req, res, next) {
-    const authHeader = req.headers.authorization;
+    let auth;
+    try {
+        auth = getAuth(req);
+    } catch (error) {
+        console.error("Clerk session verification failed:", error.message);
+        return res.status(401).json({ message: "Invalid or expired session" });
+    }
 
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    if (!auth?.userId) {
         return res.status(401).json({ message: "Authentication required" });
     }
 
-    const token = authHeader.slice(7).trim();
-    let decoded;
+    const claims = auth.sessionClaims || {};
+    const email = typeof claims.email === "string"
+        ? claims.email.trim().toLowerCase()
+        : typeof claims["email_address"] === "string"
+            ? claims["email_address"].trim().toLowerCase()
+            : null;
+    const name = typeof claims.name === "string"
+        ? claims.name.trim().slice(0, 100)
+        : "Clerk User";
 
+    let user;
     try {
-        decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
+        user = await users.findOrCreateByClerkId({
+            clerkId: auth.userId,
+            name,
+            email
+        });
     } catch (error) {
-        return res.status(401).json({ message: "Invalid or expired token" });
+        console.error("Clerk user mapping failed:", error.message);
+        return res.status(500).json({ message: "Unable to initialize user account" });
     }
 
-    if (typeof decoded.id !== "string" ||
-        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(decoded.id)) {
-        return res.status(401).json({ message: "Invalid or expired token" });
-    }
-
-    const user = await users.findById(decoded.id);
-
-    if (!user || (decoded.tv ?? 0) !== (user.token_version ?? 0)) {
-        return res.status(401).json({ message: "Invalid or expired token" });
+    if (!user) {
+        console.error("Clerk user mapping returned no database user");
+        return res.status(500).json({ message: "Unable to initialize user account" });
     }
 
     req.userId = user.id;
+    req.clerkUserId = auth.userId;
     next();
 };

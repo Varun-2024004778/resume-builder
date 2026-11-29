@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' http://127.0.0.1:5000 http://localhost:5000 https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.clerk.accounts.dev https://cdn.protect.clerk.com https://*.client.protect.clerk.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.clerk.accounts.dev https://img.clerk.com; connect-src 'self' http://127.0.0.1:5000 http://localhost:5000 https://*.clerk.accounts.dev https:; worker-src blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
 
@@ -10,53 +10,24 @@
 </head>
 <body>
 
-<div class="container">
-
-    <div class="form-box">
-
-        <h2>Welcome Back</h2>
-
-        <form id="loginForm">
-
-            <div class="input-group">
-                <label>Email</label>
-                <input
-                    type="email"
-                    id="loginEmail"
-                    placeholder="Enter your email"
-                    required
-                >
-            </div>
-
-            <div class="input-group">
-                <label>Password</label>
-                <input
-                    type="password"
-                    autocomplete="current-password"
-                    id="loginPassword"
-                    placeholder="Enter your password"
-                    required
-                >
-            </div>
-
-            <button type="submit">
-                Login
-            </button>
-
-            <p>
-                <a href="forgot-password.html">Forgot password?</a>
-            </p>
-
-            <p>
-                Don't have an account?
-                <a href="register.html">Register</a>
-            </p>
-
-        </form>
-
-    </div>
-
-</div>
+<main class="auth-layout">
+    <section class="auth-intro" aria-label="Dream CV">
+        <a class="auth-brand" href="login.html">Dream <span>CV</span></a>
+        <div class="auth-intro-copy">
+            <p class="auth-eyebrow">Your next chapter starts here</p>
+            <h1>Build a resume that opens doors.</h1>
+            <p>Create, refine, and keep your career story ready for every opportunity.</p>
+        </div>
+        <p class="auth-intro-foot">A clearer path to your next opportunity.</p>
+    </section>
+    <section class="auth-panel">
+        <div class="auth-panel-heading">
+            <h2>Welcome back</h2>
+            <p>Sign in to continue building your resume.</p>
+        </div>
+        <div id="clerk-sign-in"></div>
+    </section>
+</main>
 
 <script src="js/config.js"></script>
 <script src="js/script.js"></script>

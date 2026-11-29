@@ -1,112 +1,62 @@
-// ----------------------
-// Register User
-// ----------------------
+window.CLERK_READY
+    .then((Clerk) => {
+        const dashboardUrl = new URL("dashboard.html", window.location.href).href;
+        const loginUrl = new URL("login.html", window.location.href).href;
+        const registerUrl = new URL("register.html", window.location.href).href;
 
-const registerForm = document.getElementById("registerForm");
-
-if (registerForm) {
-
-    registerForm.addEventListener("submit", async (e) => {
-
-        e.preventDefault();
-
-        const name = document.getElementById("name").value.trim();
-        const email = document.getElementById("email").value.trim();
-        const password = document.getElementById("password").value;
-
-        if (password.length < 10) {
-            alert("Password must be at least 10 characters.");
+        if (Clerk.user) {
+            window.location.href = dashboardUrl;
             return;
         }
 
-        try {
-
-            const response = await fetch(API_BASE + "/api/register", {
-
-                method: "POST",
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify({
-                    name,
-                    email,
-                    password
-                })
-
-            });
-
-            const data = await response.json();
-
-            alert(data.message);
-
-            if (response.ok) {
-                window.location.href = "login.html";
+        const appearance = {
+            options: {
+                socialButtonsPlacement: "top",
+                socialButtonsVariant: "blockButton"
+            },
+            variables: {
+                colorPrimary: "#5145cd",
+                colorBackground: "#ffffff",
+                colorText: "#172033",
+                colorTextSecondary: "#778096",
+                colorInputBackground: "#ffffff",
+                colorInputText: "#172033",
+                borderRadius: "10px",
+                fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+            },
+            elements: {
+                rootBox: "auth-clerk-root",
+                card: "auth-clerk-card",
+                headerTitle: "auth-clerk-hidden",
+                headerSubtitle: "auth-clerk-hidden",
+                formFieldInput: "auth-clerk-input",
+                formButtonPrimary: "auth-clerk-button",
+                footer: "auth-clerk-footer",
+                footerActionLink: "auth-clerk-link",
+                socialButtons: "auth-clerk-social-buttons"
             }
+        };
 
-        } catch (error) {
-            alert("Cannot reach the backend server. Check that it is running and that the API URL is accessible.");
-            console.error(error);
+        const signIn = document.getElementById("clerk-sign-in");
+        if (signIn) {
+            Clerk.mountSignIn(signIn, {
+                signUpUrl: registerUrl,
+                forceRedirectUrl: dashboardUrl,
+                signUpForceRedirectUrl: dashboardUrl,
+                appearance
+            });
         }
 
-    });
-
-}
-
-
-// ----------------------
-// Login User
-// ----------------------
-
-const loginForm = document.getElementById("loginForm");
-
-if (loginForm) {
-
-    loginForm.addEventListener("submit", async (e) => {
-
-        e.preventDefault();
-
-        const email = document.getElementById("loginEmail").value.trim();
-        const password = document.getElementById("loginPassword").value;
-
-        try {
-
-            const response = await fetch(API_BASE + "/api/login", {
-
-                method: "POST",
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify({
-                    email,
-                    password
-                })
-
+        const signUp = document.getElementById("clerk-sign-up");
+        if (signUp) {
+            Clerk.mountSignUp(signUp, {
+                signInUrl: loginUrl,
+                forceRedirectUrl: dashboardUrl,
+                signInForceRedirectUrl: dashboardUrl,
+                appearance
             });
-
-            const data = await response.json();
-
-            alert(data.message);
-
-            if (response.ok) {
-
-                // Save token
-                localStorage.setItem("token", data.token);
-                localStorage.setItem("sessionStartedAt", String(Date.now()));
-
-                // Redirect to dashboard
-                window.location.href = "dashboard.html";
-
-            }
-
-        } catch (error) {
-            alert("Cannot reach the backend server. Check that it is running and that the API URL is accessible.");
-            console.error(error);
         }
-
+    })
+    .catch((error) => {
+        alert(error.message);
     });
-
-}

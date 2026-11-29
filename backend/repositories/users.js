@@ -28,6 +28,24 @@ async function create({ name, email, password }) {
     return rows[0];
 }
 
+async function findOrCreateByClerkId({ clerkId, name, email }) {
+    const rows = await requireSql()`
+        insert into public.users (clerk_user_id, name, email, password_hash)
+        values (
+            ${clerkId},
+            ${name || "Clerk User"},
+            ${email || `${clerkId}@clerk.local`},
+            ''
+        )
+        on conflict (clerk_user_id) do update
+            set name = coalesce(nullif(excluded.name, ''), public.users.name),
+                email = coalesce(nullif(excluded.email, ''), public.users.email),
+                updated_at = now()
+        returning *
+    `;
+    return rows[0];
+}
+
 async function setResetToken(id, hashedToken, expires) {
     await requireSql()`
         update public.users
@@ -92,5 +110,6 @@ module.exports = {
     clearResetToken,
     findValidResetToken,
     consumeResetToken,
-    revokeSessions
+    revokeSessions,
+    findOrCreateByClerkId
 };
