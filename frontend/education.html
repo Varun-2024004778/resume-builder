@@ -75,14 +75,9 @@
 
 
             <p>
-                <strong>
-                    Tell us about your education
-                </strong>
-                <br>
-
-                Include any education, training, or programs
-                even if unfinished, to highlight your progress
-                and goals.
+                <strong>Tell us about your education</strong><br>
+                Add a separate entry for each level, such as schooling,
+                PUC/intermediate, and college.
             </p>
 
 
@@ -92,95 +87,10 @@
                  ========================= -->
 
             <form id="educationForm">
-
-
-                <!-- Institution -->
-
-                <div class="form-group">
-
-                    <label for="name">
-                        Institution Name
-                    </label>
-
-                    <input
-                        type="text"
-                        id="name"
-                        placeholder="Institution name"
-                    >
-
-                </div>
-
-
-
-                <!-- Location -->
-
-                <div class="form-group">
-
-                    <label for="location">
-                        School Location
-                    </label>
-
-                    <input
-                        type="text"
-                        id="location"
-                        placeholder="Institution location"
-                    >
-
-                </div>
-
-
-
-                <!-- Degree -->
-
-                <div class="form-group">
-
-                    <label for="degree">
-                        Degree
-                    </label>
-
-                    <input
-                        type="text"
-                        id="degree"
-                        placeholder="Stream of education"
-                    >
-
-                </div>
-
-
-
-                <!-- Graduation Date -->
-
-                <div class="form-group">
-
-                    <label for="date">
-                        Graduation Date
-                    </label>
-
-                    <input
-                        type="date"
-                        id="date"
-                    >
-
-                </div>
-
-
-
-                <!-- Currently Enrolled -->
-
-                <div class="form-group">
-
-                    <input
-                        type="checkbox"
-                        id="enrolled"
-                    >
-
-                    <label for="enrolled">
-                        I'm still enrolled
-                    </label>
-
-                </div>
-
-
+                <div id="educationContainer"></div>
+                <button type="button" id="addEducationBtn" class="primary-btn">
+                    + Add Education
+                </button>
             </form>
 
         </section>

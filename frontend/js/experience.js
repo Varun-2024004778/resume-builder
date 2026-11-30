@@ -24,12 +24,12 @@ function createExperienceCard(experience = {}) {
         <div class="form-group">
             <label for="company-${experienceCount}">Company</label>
             <input type="text" id="company-${experienceCount}" class="experience-company"
-                value="${escapeAttribute(experience.company)}" placeholder="Company name" required>
+                value="${escapeAttribute(experience.company)}" placeholder="Company name">
         </div>
         <div class="form-group">
             <label for="role-${experienceCount}">Job Title</label>
             <input type="text" id="role-${experienceCount}" class="experience-role"
-                value="${escapeAttribute(experience.role)}" placeholder="Your job title" required>
+                value="${escapeAttribute(experience.role)}" placeholder="Your job title">
         </div>
         <div class="form-group">
             <label for="location-${experienceCount}">Location</label>
@@ -37,12 +37,12 @@ function createExperienceCard(experience = {}) {
                 value="${escapeAttribute(experience.location)}" placeholder="City, Country">
         </div>
         <div class="form-group">
-            <label for="start-${experienceCount}">Start Date</label>
+            <label for="start-${experienceCount}">Start Month and Year</label>
             <input type="month" id="start-${experienceCount}" class="experience-start"
                 value="${escapeAttribute(experience.startDate)}">
         </div>
         <div class="form-group">
-            <label for="end-${experienceCount}">End Date</label>
+            <label for="end-${experienceCount}">End Month and Year</label>
             <input type="month" id="end-${experienceCount}" class="experience-end"
                 value="${escapeAttribute(experience.endDate)}">
         </div>
@@ -80,17 +80,16 @@ async function loadExperience() {
         const data = await response.json();
         const saved = response.ok ? data.resume?.experience || [] : [];
         if (saved.length) saved.forEach(createExperienceCard);
-        else createExperienceCard();
     } catch (error) {
         console.error(error);
-        createExperienceCard();
     }
 }
 
 addExperienceBtn.addEventListener("click", () => createExperienceCard());
 
-nextBtn.addEventListener("click", async () => {
+function collectExperience() {
     const experience = [];
+    let hasIncompleteExperience = false;
 
     document.querySelectorAll(".experience-card").forEach((card) => {
         const company = card.querySelector(".experience-company")?.value.trim();
@@ -101,13 +100,26 @@ nextBtn.addEventListener("click", async () => {
         const current = card.querySelector(".experience-current")?.checked;
         const description = card.querySelector(".experience-description")?.value.trim();
 
-        if (company && role) {
-            experience.push({ company, role, location, startDate, endDate, current, description });
+        if (!(company || role || location || startDate || endDate || current || description)) {
+            return;
         }
+
+        if (!company || !role) {
+            hasIncompleteExperience = true;
+            return;
+        }
+
+        experience.push({ company, role, location, startDate, endDate, current, description });
     });
 
-    if (!experience.length) {
-        alert("Please enter at least one work experience.");
+    return hasIncompleteExperience ? null : experience;
+}
+
+nextBtn.addEventListener("click", async () => {
+    const experience = collectExperience();
+
+    if (experience === null) {
+        alert("For each experience, enter both the company and job title, or remove the incomplete entry.");
         return;
     }
 

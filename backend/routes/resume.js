@@ -8,6 +8,7 @@ const v = require("../utils/validators");
 const { ValidationError } = v;
 
 // Limits (also keep documents small and predictable)
+const MAX_EDUCATION = 20;
 const MAX_EXPERIENCE = 20;
 const MAX_PROJECTS = 20;
 const MAX_CERTIFICATIONS = 30;
@@ -22,7 +23,6 @@ function fail(res, error, fallbackMessage) {
 }
 
 const notFoundMessage = "Resume not found. Please complete contact information first.";
-
 
 // =========================
 // Save / Update Contact
@@ -74,26 +74,25 @@ router.post("/contact", authenticateUser, async (req, res) => {
 router.post("/education", authenticateUser, async (req, res) => {
     try {
         const body = req.body ?? {};
+        const entries = Array.isArray(body.education) ? body.education : [body];
+        v.list(entries, "Education", { max: MAX_EDUCATION });
 
-        if (!body.institution || !body.location || !body.degree) {
-            return res.status(400).json({
-                message: "Please fill all the required education fields"
-            });
-        }
-
-        const education = {
-            institution: v.text(body.institution, "Institution", { max: 200, required: true }),
-            location: v.text(body.location, "Location", { max: 200, required: true }),
-            degree: v.text(body.degree, "Degree", { max: 200, required: true }),
-            graduationDate: v.dateString(body.graduationDate, "Graduation date"),
-            enrolled: body.enrolled === true
-        };
+        const education = entries.map((item) => {
+            const e = v.entry(item, "education");
+            return {
+                institution: v.text(e.institution, "Institution", { max: 200, required: true }),
+                location: v.text(e.location, "Location", { max: 200, required: true }),
+                degree: v.text(e.degree, "Degree", { max: 200, required: true }),
+                graduationDate: v.dateString(e.graduationDate, "Graduation date"),
+                enrolled: e.enrolled === true
+            };
+        });
 
         const resume = await resumes.findByUserId(req.userId);
         if (!resume) {
             return res.status(404).json({ message: notFoundMessage });
         }
-        await resumes.updateSection(req.userId, "education", [education]);
+        await resumes.updateSection(req.userId, "education", education);
 
         res.status(200).json({ message: "Education information saved successfully" });
 
@@ -110,10 +109,7 @@ router.post("/experience", authenticateUser, async (req, res) => {
     try {
         const raw = (req.body ?? {}).experience;
 
-        if (!Array.isArray(raw) || raw.length === 0) {
-            return res.status(400).json({ message: "Please add at least one work experience" });
-        }
-        v.list(raw, "Work experience", { max: MAX_EXPERIENCE });
+        v.list(raw, "Work experience", { min: 0, max: MAX_EXPERIENCE });
 
         const experience = raw.map((item) => {
             const e = v.entry(item, "experience");
@@ -237,7 +233,6 @@ router.post("/certifications", authenticateUser, async (req, res) => {
                 name: v.text(c.name, "Certification name", { max: 200, required: true }),
                 issuer: v.text(c.issuer, "Issuing organization", { max: 200, required: true }),
                 issueDate: v.dateString(c.issueDate, "Issue date"),
-                expiryDate: v.dateString(c.expiryDate, "Expiration date"),
                 url: v.httpUrl(c.url, "Credential URL")
             };
         });
@@ -282,7 +277,6 @@ router.post("/summary", authenticateUser, async (req, res) => {
         const isCompleted =
             Boolean(resume.contact?.firstname) &&
             resume.education?.length > 0 &&
-            resume.experience?.length > 0 &&
             resume.skills?.length > 0 &&
             resume.projects?.length > 0 &&
             resume.certifications?.length > 0 &&

@@ -151,6 +151,25 @@ body {
     font-weight: 500;
 }
 
+.form-group.checkbox-form-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.form-group.checkbox-form-group input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    accent-color: #4f46e5;
+}
+
+.form-group.checkbox-form-group label {
+    display: inline;
+    margin: 0;
+}
+
 .form-group input,
 .form-group textarea,
 .form-group select {

@@ -17,6 +17,7 @@ const contactDetailsElement = document.getElementById("contactDetails");
 const summaryElement = document.getElementById("summary");
 const educationContainer = document.getElementById("educationContainer");
 const skillsContainer = document.getElementById("skillsContainer");
+const experienceSection = document.getElementById("experienceSection");
 const experienceContainer =
     document.getElementById("experienceContainer");
 const projectsContainer = document.getElementById("projectsContainer");
@@ -229,42 +230,38 @@ function displayCV(resume) {
     // -------------------------
 
     experienceContainer.innerHTML = "";
+    const experience = Array.isArray(resume.experience)
+        ? resume.experience
+        : [];
+    experienceSection.hidden = experience.length === 0;
 
-    if (
-        resume.experience &&
-        resume.experience.length > 0
-    ) {
-        resume.experience.forEach((experience) => {
-            const experienceItem =
-                document.createElement("div");
+    experience.forEach((entry) => {
+        const experienceItem =
+            document.createElement("div");
 
-            experienceItem.classList.add(
-                "experience-item"
-            );
+        experienceItem.classList.add(
+            "experience-item"
+        );
 
-            const dates = [
-                experience.startDate || "",
-                experience.current
-                    ? "Present"
-                    : (experience.endDate || "")
-            ].filter(Boolean).join(" - ");
+        const dates = [
+            entry.startDate || "",
+            entry.current
+                ? "Present"
+                : (entry.endDate || "")
+        ].filter(Boolean).join(" - ");
 
-            experienceItem.innerHTML = `
-                <h3>${escapeHTML(experience.role)}</h3>
-                <p><strong>${escapeHTML(experience.company)}</strong></p>
-                ${experience.location ? `<p>${escapeHTML(experience.location)}</p>` : ""}
-                ${dates ? `<p>${escapeHTML(dates)}</p>` : ""}
-                ${experience.description ? `<p>${escapeHTML(experience.description)}</p>` : ""}
-            `;
+        experienceItem.innerHTML = `
+            <h3>${escapeHTML(entry.role)}</h3>
+            <p><strong>${escapeHTML(entry.company)}</strong></p>
+            ${entry.location ? `<p>${escapeHTML(entry.location)}</p>` : ""}
+            ${dates ? `<p>${escapeHTML(dates)}</p>` : ""}
+            ${entry.description ? `<p>${escapeHTML(entry.description)}</p>` : ""}
+        `;
 
-            experienceContainer.appendChild(
-                experienceItem
-            );
-        });
-    } else {
-        experienceContainer.innerHTML =
-            "<p>No work experience provided.</p>";
-    }
+        experienceContainer.appendChild(
+            experienceItem
+        );
+    });
 
 
     // -------------------------
@@ -351,19 +348,12 @@ function displayCV(resume) {
                 "certification-item"
             );
 
-            const dates = [
-                certification.issueDate
-                    ? `Issued ${escapeHTML(certification.issueDate)}`
-                    : "",
-                certification.expiryDate
-                    ? `Expires ${escapeHTML(certification.expiryDate)}`
-                    : ""
-            ].filter(Boolean).join(" | ");
-
             certificationItem.innerHTML = `
                 <h3>${escapeHTML(certification.name)}</h3>
                 <p><strong>${escapeHTML(certification.issuer)}</strong></p>
-                ${dates ? `<p>${dates}</p>` : ""}
+                ${certification.issueDate
+                    ? `<p>Issued ${escapeHTML(certification.issueDate)}</p>`
+                    : ""}
                 ${
                     getSafeExternalURL(certification.url)
                         ? `

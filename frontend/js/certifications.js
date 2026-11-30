@@ -25,14 +25,9 @@ function createCertificationCard(certification = {}) {
                 placeholder="Example: Amazon Web Services" required>
         </div>
         <div class="form-group">
-            <label for="cert-date-${certificationCount}">Issue Date</label>
+            <label for="cert-date-${certificationCount}">Issue Month and Year</label>
             <input type="month" id="cert-date-${certificationCount}" class="cert-date"
                 value="${escapeAttribute(certification.issueDate)}">
-        </div>
-        <div class="form-group">
-            <label for="cert-expiry-${certificationCount}">Expiration Date</label>
-            <input type="month" id="cert-expiry-${certificationCount}" class="cert-expiry"
-                value="${escapeAttribute(certification.expiryDate)}">
         </div>
         <div class="form-group">
             <label for="cert-url-${certificationCount}">Credential URL</label>
@@ -102,7 +97,6 @@ nextBtn.addEventListener("click", async () => {
         const name = card.querySelector(".cert-name")?.value.trim();
         const issuer = card.querySelector(".cert-issuer")?.value.trim();
         const issueDate = card.querySelector(".cert-date")?.value;
-        const expiryDate = card.querySelector(".cert-expiry")?.value;
         const url = card.querySelector(".cert-url")?.value.trim();
 
         if (name && issuer) {
@@ -110,7 +104,6 @@ nextBtn.addEventListener("click", async () => {
                 name,
                 issuer,
                 issueDate,
-                expiryDate,
                 url
             });
         }

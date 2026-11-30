@@ -104,50 +104,23 @@ function saveContact() {
 }
 
 function saveEducation() {
-    const values = {
-        institution: document.getElementById("name")?.value.trim(),
-        location: document.getElementById("location")?.value.trim(),
-        degree: document.getElementById("degree")?.value.trim(),
-        graduationDate: document.getElementById("date")?.value,
-        enrolled: document.getElementById("enrolled")?.checked
-    };
-
-    if (!values.institution || !values.location || !values.degree) {
-        showSaveMessage("Please fill all required education fields.");
+    const education = collectEducation();
+    if (education === null) {
+        showSaveMessage("For each education entry, fill in the institution, location, and qualification.");
+        return false;
+    }
+    if (!education.length) {
+        showSaveMessage("Please add at least one education entry.");
         return false;
     }
 
-    return saveSection("/education", values);
+    return saveSection("/education", { education });
 }
 
 function saveExperience() {
-    const experience = [];
-
-    document.querySelectorAll(".experience-card").forEach((card) => {
-        const company = card.querySelector(".experience-company")?.value.trim();
-        const role = card.querySelector(".experience-role")?.value.trim();
-        const location = card.querySelector(".experience-location")?.value.trim();
-        const startDate = card.querySelector(".experience-start")?.value;
-        const endDate = card.querySelector(".experience-end")?.value;
-        const current = card.querySelector(".experience-current")?.checked;
-        const description =
-            card.querySelector(".experience-description")?.value.trim();
-
-        if (company && role) {
-            experience.push({
-                company,
-                role,
-                location,
-                startDate,
-                endDate,
-                current,
-                description
-            });
-        }
-    });
-
-    if (experience.length === 0) {
-        showSaveMessage("Please enter at least one work experience.");
+    const experience = collectExperience();
+    if (experience === null) {
+        showSaveMessage("For each experience, enter both the company and job title, or remove the incomplete entry.");
         return false;
     }
 
@@ -207,17 +180,10 @@ function saveCertifications() {
         const name = card.querySelector(".cert-name")?.value.trim();
         const issuer = card.querySelector(".cert-issuer")?.value.trim();
         const issueDate = card.querySelector(".cert-date")?.value;
-        const expiryDate = card.querySelector(".cert-expiry")?.value;
         const url = card.querySelector(".cert-url")?.value.trim();
 
         if (name && issuer) {
-            certifications.push({
-                name,
-                issuer,
-                issueDate,
-                expiryDate,
-                url
-            });
+            certifications.push({ name, issuer, issueDate, url });
         }
     });
 

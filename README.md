@@ -29,6 +29,9 @@ The resume builder collects information in this order:
 6. Certifications
 7. Professional Summary
 
+Work experience is optional. Users without prior work experience can leave that
+section empty and continue.
+
 The resume preview presents the information in this order:
 
 1. Professional Summary
