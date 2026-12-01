@@ -91,8 +91,10 @@ function displayCV(resume) {
 
     if (contact) {
 
-        fullNameElement.textContent =
-            `${contact.firstname} ${contact.lastname}`;
+        fullNameElement.textContent = [
+            contact.firstname,
+            contact.lastname
+        ].map(formatDisplayText).filter(Boolean).join(" ");
 
         const names =
             `${contact.firstname || ""} ${contact.lastname || ""}`
@@ -106,8 +108,17 @@ function displayCV(resume) {
                 .map((name) => name.charAt(0).toUpperCase())
                 .join("");
 
-        contactDetailsElement.textContent =
-            `${contact.phone} | ${contact.email} | ${contact.city}, ${contact.state}, ${contact.country}`;
+        const location = [
+            contact.city,
+            contact.state,
+            contact.country
+        ].map(formatDisplayText).filter(Boolean).join(", ");
+
+        contactDetailsElement.textContent = [
+            contact.phone,
+            contact.email,
+            location
+        ].filter(Boolean).join(" | ");
 
     }
 
@@ -117,7 +128,7 @@ function displayCV(resume) {
     // -------------------------
 
     summaryElement.textContent =
-        resume.summary || "No summary provided.";
+        formatDisplayProse(resume.summary) || "No summary provided.";
 
 
     // -------------------------
@@ -141,21 +152,21 @@ function displayCV(resume) {
             );
 
             educationItem.innerHTML = `
-                <h3>${escapeHTML(education.degree)}</h3>
+                <h3>${escapeDisplayHTML(education.degree)}</h3>
 
                 <p>
                     <strong>
-                        ${escapeHTML(education.institution)}
+                        ${escapeDisplayHTML(education.institution)}
                     </strong>
                 </p>
 
                 <p>
-                    ${escapeHTML(education.location)}
+                    ${escapeDisplayHTML(education.location)}
                 </p>
 
                 ${
                     education.graduationDate
-                        ? `<p>Graduation Date: ${escapeHTML(education.graduationDate)}</p>`
+                        ? `<p>Graduation Date: ${escapeDisplayHTML(education.graduationDate)}</p>`
                         : ""
                 }
 
@@ -205,7 +216,7 @@ function displayCV(resume) {
 
             skillElement.classList.add("skill");
 
-            skillElement.textContent = skill;
+            skillElement.textContent = formatDisplayText(skill);
 
             skillsList.appendChild(
                 skillElement
@@ -251,11 +262,11 @@ function displayCV(resume) {
         ].filter(Boolean).join(" - ");
 
         experienceItem.innerHTML = `
-            <h3>${escapeHTML(entry.role)}</h3>
-            <p><strong>${escapeHTML(entry.company)}</strong></p>
-            ${entry.location ? `<p>${escapeHTML(entry.location)}</p>` : ""}
-            ${dates ? `<p>${escapeHTML(dates)}</p>` : ""}
-            ${entry.description ? `<p>${escapeHTML(entry.description)}</p>` : ""}
+            <h3>${escapeDisplayHTML(entry.role)}</h3>
+            <p><strong>${escapeDisplayHTML(entry.company)}</strong></p>
+            ${entry.location ? `<p>${escapeDisplayHTML(entry.location)}</p>` : ""}
+            ${dates ? `<p>${escapeDisplayHTML(dates)}</p>` : ""}
+            ${entry.description ? `<p>${escapeDisplayProse(entry.description)}</p>` : ""}
         `;
 
         experienceContainer.appendChild(
@@ -286,16 +297,16 @@ function displayCV(resume) {
 
             projectItem.innerHTML = `
                 <h3>
-                    ${escapeHTML(project.title)}
+                    ${escapeDisplayHTML(project.title)}
                 </h3>
 
                 <p class="project-description">
-                    ${escapeHTML(project.description)}
+                    ${escapeDisplayProse(project.description)}
                 </p>
 
                 <p>
                     <strong>Technologies:</strong>
-                    ${escapeHTML(project.stack)}
+                    ${escapeDisplayHTML(project.stack)}
                 </p>
 
                 ${
@@ -349,10 +360,10 @@ function displayCV(resume) {
             );
 
             certificationItem.innerHTML = `
-                <h3>${escapeHTML(certification.name)}</h3>
-                <p><strong>${escapeHTML(certification.issuer)}</strong></p>
+                <h3>${escapeDisplayHTML(certification.name)}</h3>
+                <p><strong>${escapeDisplayHTML(certification.issuer)}</strong></p>
                 ${certification.issueDate
-                    ? `<p>Issued ${escapeHTML(certification.issueDate)}</p>`
+                    ? `<p>Issued ${escapeDisplayHTML(certification.issueDate)}</p>`
                     : ""}
                 ${
                     getSafeExternalURL(certification.url)
@@ -402,6 +413,35 @@ function escapeHTML(value) {
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
 
+}
+
+function formatDisplayText(value) {
+    let capitalizeNext = true;
+    const text = String(value ?? "").trim();
+
+    return Array.from(text, (character) => {
+        if (capitalizeNext && /\p{L}/u.test(character)) {
+            capitalizeNext = false;
+            return character.toLocaleUpperCase();
+        }
+        if (/[.!?]/.test(character)) {
+            capitalizeNext = true;
+        }
+        return character;
+    }).join("");
+}
+
+function formatDisplayProse(value) {
+    const text = formatDisplayText(value).replace(/\s+([,.;!?])/g, "$1");
+    return text && !/[.!?]$/.test(text) ? `${text}.` : text;
+}
+
+function escapeDisplayHTML(value) {
+    return escapeHTML(formatDisplayText(value));
+}
+
+function escapeDisplayProse(value) {
+    return escapeHTML(formatDisplayProse(value));
 }
 
 function getSafeExternalURL(value) {
