@@ -16,8 +16,8 @@ require.cache[resumesPath] = {
             education: [{}],
             experience: [],
             skills: ["JavaScript"],
-            projects: [{}],
-            certifications: [{}]
+            projects: [],
+            certifications: []
         }),
         updateSection: async (...args) => updates.push(args)
     }
@@ -80,7 +80,7 @@ test("partially completed experience entries are still rejected", async () => {
     assert.equal(updates.length, 0);
 });
 
-test("experience is not required for a completed resume", async () => {
+test("experience, projects, and certifications are optional for a completed resume", async () => {
     updates.length = 0;
     const result = await post("/api/resume/summary", {
         summary: "A recent graduate seeking an entry-level role."
@@ -91,6 +91,44 @@ test("experience is not required for a completed resume", async () => {
         ["test-user", "summary", "A recent graduate seeking an entry-level role."],
         ["test-user", "is_completed", true]
     ]);
+});
+
+test("projects can be saved as an empty list", async () => {
+    updates.length = 0;
+    const result = await post("/api/resume/projects", { projects: [] });
+
+    assert.equal(result.status, 200);
+    assert.deepEqual(updates, [["test-user", "projects", []]]);
+});
+
+test("project details remain required when a project is provided", async () => {
+    updates.length = 0;
+    const result = await post("/api/resume/projects", {
+        projects: [{ title: "Example project" }]
+    });
+
+    assert.equal(result.status, 400);
+    assert.equal(result.json.message, "Project description is required");
+    assert.equal(updates.length, 0);
+});
+
+test("certifications can be saved as an empty list", async () => {
+    updates.length = 0;
+    const result = await post("/api/resume/certifications", { certifications: [] });
+
+    assert.equal(result.status, 200);
+    assert.deepEqual(updates, [["test-user", "certifications", []]]);
+});
+
+test("certification name and issuer remain required when one is provided", async () => {
+    updates.length = 0;
+    const result = await post("/api/resume/certifications", {
+        certifications: [{ name: "Example certification" }]
+    });
+
+    assert.equal(result.status, 400);
+    assert.equal(result.json.message, "Issuing organization is required");
+    assert.equal(updates.length, 0);
 });
 
 test("multiple education entries accept graduation month and year", async () => {

@@ -16,13 +16,13 @@ function createCertificationCard(certification = {}) {
             <label for="cert-name-${certificationCount}">Certification Name</label>
             <input type="text" id="cert-name-${certificationCount}" class="cert-name"
                 value="${escapeAttribute(certification.name)}"
-                placeholder="Example: AWS Certified Solutions Architect" required>
+                placeholder="Example: AWS Certified Solutions Architect">
         </div>
         <div class="form-group">
             <label for="cert-issuer-${certificationCount}">Issuing Organization</label>
             <input type="text" id="cert-issuer-${certificationCount}" class="cert-issuer"
                 value="${escapeAttribute(certification.issuer)}"
-                placeholder="Example: Amazon Web Services" required>
+                placeholder="Example: Amazon Web Services">
         </div>
         <div class="form-group">
             <label for="cert-date-${certificationCount}">Issue Month and Year</label>
@@ -91,58 +91,8 @@ addCertificationBtn.addEventListener("click", () => {
 });
 
 nextBtn.addEventListener("click", async () => {
-    const certifications = [];
-
-    document.querySelectorAll(".certification-card").forEach((card) => {
-        const name = card.querySelector(".cert-name")?.value.trim();
-        const issuer = card.querySelector(".cert-issuer")?.value.trim();
-        const issueDate = card.querySelector(".cert-date")?.value;
-        const url = card.querySelector(".cert-url")?.value.trim();
-
-        if (name && issuer) {
-            certifications.push({
-                name,
-                issuer,
-                issueDate,
-                url
-            });
-        }
-    });
-
-    if (certifications.length === 0) {
-        alert("Please enter at least one certification.");
-        return;
-    }
-
-    const token = localStorage.getItem("token");
-    if (!token) {
-        alert("Please login first.");
-        window.location.href = "login.html";
-        return;
-    }
-
-    try {
-        const response = await fetch(
-            API_BASE + "/api/resume/certifications",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`
-                },
-                body: JSON.stringify({ certifications })
-            }
-        );
-        const data = await response.json();
-
-        if (response.ok) {
-            window.location.href = "summary.html";
-        } else {
-            alert(data.message || "Failed to save certifications.");
-        }
-    } catch (error) {
-        console.error(error);
-        alert("Unable to connect to the server.");
+    if (await window.saveCurrentCV()) {
+        window.location.href = "summary.html";
     }
 });
 

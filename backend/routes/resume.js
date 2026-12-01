@@ -187,10 +187,7 @@ router.post("/projects", authenticateUser, async (req, res) => {
     try {
         const raw = (req.body ?? {}).projects;
 
-        if (!Array.isArray(raw) || raw.length === 0) {
-            return res.status(400).json({ message: "Please add at least one project" });
-        }
-        v.list(raw, "Projects", { max: MAX_PROJECTS });
+        v.list(raw, "Projects", { min: 0, max: MAX_PROJECTS });
 
         const projects = raw.map((item) => {
             const p = v.entry(item, "project");
@@ -223,10 +220,7 @@ router.post("/certifications", authenticateUser, async (req, res) => {
     try {
         const raw = (req.body ?? {}).certifications;
 
-        if (!Array.isArray(raw) || raw.length === 0) {
-            return res.status(400).json({ message: "Please add at least one certification" });
-        }
-        v.list(raw, "Certifications", { max: MAX_CERTIFICATIONS });
+        v.list(raw, "Certifications", { min: 0, max: MAX_CERTIFICATIONS });
 
         const certifications = raw.map((item) => {
             const c = v.entry(item, "certification");
@@ -279,8 +273,6 @@ router.post("/summary", authenticateUser, async (req, res) => {
             Boolean(resume.contact?.firstname) &&
             resume.education?.length > 0 &&
             resume.skills?.length > 0 &&
-            resume.projects?.length > 0 &&
-            resume.certifications?.length > 0 &&
             Boolean(summary);
         await resumes.updateSection(req.userId, "is_completed", isCompleted);
 

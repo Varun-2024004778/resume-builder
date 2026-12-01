@@ -29,7 +29,6 @@ function createProjectCard(project = {}) {
             id="title-${projectCount}"
             class="project-title"
             placeholder="Name of the project"
-            required
         >
 
         <br><br>
@@ -45,7 +44,6 @@ function createProjectCard(project = {}) {
             rows="5"
             cols="30"
             placeholder="Tell about the project"
-            required
         ></textarea>
 
         <br><br>
@@ -60,7 +58,6 @@ function createProjectCard(project = {}) {
             id="stack-${projectCount}"
             class="project-stack"
             placeholder="Example: HTML, CSS, JavaScript"
-            required
         >
 
         <br><br>
@@ -217,152 +214,9 @@ addProjectBtn.addEventListener("click", () => {
 // =========================
 
 nextBtn.addEventListener("click", async () => {
-
-    const projectCards =
-        projectsContainer.querySelectorAll(
-            ".project-card"
-        );
-
-
-    const projects = [];
-
-
-    projectCards.forEach((card) => {
-
-        const title =
-            card.querySelector(
-                ".project-title"
-            ).value.trim();
-
-
-        const description =
-            card.querySelector(
-                ".project-description"
-            ).value.trim();
-
-
-        const stack =
-            card.querySelector(
-                ".project-stack"
-            ).value.trim();
-
-
-        const github =
-            card.querySelector(
-                ".project-github"
-            ).value.trim();
-
-
-        if (
-            title &&
-            description &&
-            stack
-        ) {
-
-            projects.push({
-
-                title,
-                description,
-                stack,
-                github
-
-            });
-
-        }
-
-    });
-
-
-    // Check projects
-
-    if (projects.length === 0) {
-
-        alert(
-            "Please enter at least one project."
-        );
-
-        return;
-
+    if (await window.saveCurrentCV()) {
+        window.location.href = "certifications.html";
     }
-
-
-    // Get login token
-
-    const token =
-        localStorage.getItem("token");
-
-
-    if (!token) {
-
-        alert("Please login first.");
-
-        window.location.href =
-            "login.html";
-
-        return;
-
-    }
-
-
-    try {
-
-        const response = await fetch(
-            API_BASE + "/api/resume/projects",
-            {
-
-                method: "POST",
-
-                headers: {
-
-                    "Content-Type":
-                        "application/json",
-
-                    "Authorization":
-                        `Bearer ${token}`
-
-                },
-
-                body: JSON.stringify({
-                    projects
-                })
-
-            }
-        );
-
-
-        const data =
-            await response.json();
-
-
-        if (response.ok) {
-
-            alert(
-                "Projects saved successfully!"
-            );
-
-            window.location.href =
-                "certifications.html";
-
-        } else {
-
-            alert(
-                data.message ||
-                "Failed to save projects."
-            );
-
-        }
-
-
-    } catch (error) {
-
-        console.error(error);
-
-        alert(
-            "Unable to connect to the server."
-        );
-
-    }
-
 });
 
 

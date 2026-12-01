@@ -152,6 +152,7 @@ function saveSkills() {
 
 function saveProjects() {
     const projects = [];
+    let hasIncompleteProject = false;
 
     document.querySelectorAll(".project-card").forEach((card) => {
         const title = card.querySelector(".project-title")?.value.trim();
@@ -160,13 +161,22 @@ function saveProjects() {
         const stack = card.querySelector(".project-stack")?.value.trim();
         const github = card.querySelector(".project-github")?.value.trim();
 
+        if (!title && !description && !stack && !github) {
+            return;
+        }
+
+        if (!title || !description || !stack) {
+            hasIncompleteProject = true;
+            return;
+        }
+
         if (title && description && stack) {
             projects.push({ title, description, stack, github });
         }
     });
 
-    if (projects.length === 0) {
-        showSaveMessage("Please enter at least one project.");
+    if (hasIncompleteProject) {
+        showSaveMessage("Complete each project or leave its fields blank to skip.");
         return false;
     }
 
@@ -175,6 +185,7 @@ function saveProjects() {
 
 function saveCertifications() {
     const certifications = [];
+    let hasIncompleteCertification = false;
 
     document.querySelectorAll(".certification-card").forEach((card) => {
         const name = card.querySelector(".cert-name")?.value.trim();
@@ -182,13 +193,22 @@ function saveCertifications() {
         const issueDate = card.querySelector(".cert-date")?.value;
         const url = card.querySelector(".cert-url")?.value.trim();
 
+        if (!name && !issuer && !issueDate && !url) {
+            return;
+        }
+
+        if (!name || !issuer) {
+            hasIncompleteCertification = true;
+            return;
+        }
+
         if (name && issuer) {
             certifications.push({ name, issuer, issueDate, url });
         }
     });
 
-    if (certifications.length === 0) {
-        showSaveMessage("Please enter at least one certification.");
+    if (hasIncompleteCertification) {
+        showSaveMessage("Complete each certification or leave its fields blank to skip.");
         return false;
     }
 
