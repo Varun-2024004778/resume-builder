@@ -108,16 +108,18 @@ function displayCV(resume) {
                 .map((name) => name.charAt(0).toUpperCase())
                 .join("");
 
-        const location = [
+        const address = [
+            contact.address,
             contact.city,
             contact.state,
-            contact.country
-        ].map(formatDisplayText).filter(Boolean).join(", ");
+            contact.country,
+            contact.postalcode
+        ].map(formatDisplayAddress).filter(Boolean).join(", ");
 
         contactDetailsElement.textContent = [
             contact.phone,
             contact.email,
-            location
+            address
         ].filter(Boolean).join(" | ");
 
     }
@@ -442,6 +444,17 @@ function formatDisplayText(value) {
 function formatDisplayProse(value) {
     const text = formatDisplayText(value).replace(/\s+([,.;!?])/g, "$1");
     return text && !/[.!?]$/.test(text) ? `${text}.` : text;
+}
+
+function formatDisplayAddress(value) {
+    return String(value ?? "")
+        .split(/[,\r\n]+/)
+        .map((part) => formatDisplayText(part).replace(
+            /(^|[\s-])(\p{Ll})/gu,
+            (_, separator, letter) => `${separator}${letter.toLocaleUpperCase()}`
+        ))
+        .filter(Boolean)
+        .join(", ");
 }
 
 function escapeDisplayHTML(value) {
