@@ -12,6 +12,7 @@ const MAX_EDUCATION = 20;
 const MAX_EXPERIENCE = 20;
 const MAX_PROJECTS = 20;
 const MAX_CERTIFICATIONS = 30;
+const MAX_CREDENTIAL_URL_LENGTH = 2048;
 const MAX_SKILLS = 60;
 
 function fail(res, error, fallbackMessage) {
@@ -233,7 +234,7 @@ router.post("/certifications", authenticateUser, async (req, res) => {
                 name: v.text(c.name, "Certification name", { max: 200, required: true }),
                 issuer: v.text(c.issuer, "Issuing organization", { max: 200, required: true }),
                 issueDate: v.dateString(c.issueDate, "Issue date"),
-                url: v.httpUrl(c.url, "Credential URL")
+                url: v.httpUrl(c.url, "Credential URL", MAX_CREDENTIAL_URL_LENGTH)
             };
         });
 

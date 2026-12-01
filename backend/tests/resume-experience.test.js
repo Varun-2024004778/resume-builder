@@ -184,3 +184,34 @@ test("certifications save only the issue date", async () => {
         }]
     ]]);
 });
+
+test("certification URLs longer than 500 characters can be saved", async () => {
+    updates.length = 0;
+    const url = `https://example.com/${"a".repeat(600)}`;
+    const result = await post("/api/resume/certifications", {
+        certifications: [{
+            name: "Example Certification",
+            issuer: "Example Organization",
+            issueDate: "2025-11",
+            url
+        }]
+    });
+
+    assert.equal(result.status, 200);
+    assert.equal(updates[0][2][0].url, url);
+});
+
+test("certification URLs longer than 2048 characters are rejected", async () => {
+    const url = `https://example.com/${"a".repeat(2030)}`;
+    const result = await post("/api/resume/certifications", {
+        certifications: [{
+            name: "Example Certification",
+            issuer: "Example Organization",
+            issueDate: "2025-11",
+            url
+        }]
+    });
+
+    assert.equal(result.status, 400);
+    assert.equal(result.json.message, "Credential URL must be at most 2048 characters");
+});

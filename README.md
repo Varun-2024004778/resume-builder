@@ -1,8 +1,8 @@
 # Dream CV Resume Builder
 
-Dream CV is a modern resume builder that helps users create a professional CV through a simple, guided online experience.
+## Project description
 
-Users can enter their contact information, education, work experience, skills, projects, certifications, and professional summary. The application organizes that information into a clean, formal resume preview that can be viewed, edited, printed, or saved as a PDF.
+Dream CV is a web-based resume builder that helps users create, edit, and manage professional CVs through a guided workflow. It organizes contact details, education, work experience, skills, projects, certifications, and a professional summary into a polished preview that users can print or save as a PDF. Account-based access lets users return to their saved resume and update it over time.
 
 ## Purpose
 

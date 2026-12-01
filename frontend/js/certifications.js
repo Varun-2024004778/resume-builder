@@ -33,7 +33,7 @@ function createCertificationCard(certification = {}) {
             <label for="cert-url-${certificationCount}">Credential URL</label>
             <input type="url" id="cert-url-${certificationCount}" class="cert-url"
                 value="${escapeAttribute(certification.url)}"
-                placeholder="https://credential.example.com">
+                placeholder="https://credential.example.com" maxlength="2048">
         </div>
         <button type="button" class="primary-btn remove-certification-btn">
             Remove Certification
