@@ -41,6 +41,17 @@ The resume preview presents the information in this order:
 5. Projects
 6. Certifications
 
+Education entries are displayed from school-level qualifications through
+PUC/intermediate, degrees, postgraduate qualifications, and doctoral degrees.
+Unrecognized qualification types follow these categories, while entries within
+the same category retain their saved order. This changes presentation only; saved
+education data is not reordered.
+
+The preview includes the full contact address and formats displayed text with
+sentence capitalization and basic punctuation. Address segments use consistent
+capitalization and comma spacing. These display changes do not modify saved
+values.
+
 ## Key features
 
 - Guided resume-building workflow
@@ -139,11 +150,11 @@ The integration test creates a uniquely named Supabase account and removes it af
 
 ## PDF output
 
-The resume preview uses a compact A4 portrait layout with:
+The resume preview uses a compact A4 portrait print layout with:
 
 - A circular initials header
-- A formal serif-style resume design
-- Ruled section headings
-- Compact education and experience entries
-- Two-column project and certification areas
+- Clear typography and ruled section headings
+- Education and certification entries arranged two per row
+- Skills arranged in three columns
+- Project descriptions limited to three lines in print; the full text remains visible on screen
 - Hidden navigation and interface controls during printing
