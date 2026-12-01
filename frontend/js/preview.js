@@ -136,13 +136,21 @@ function displayCV(resume) {
     // -------------------------
 
     educationContainer.innerHTML = "";
+    const educationEntries = Array.isArray(resume.education)
+        ? resume.education
+        : [];
 
-    if (
-        resume.education &&
-        resume.education.length > 0
-    ) {
+    if (educationEntries.length > 0) {
+        const orderedEducation = educationEntries
+            .map((education, index) => ({
+                education,
+                index,
+                rank: educationLevelRank(education.degree)
+            }))
+            .sort((a, b) => a.rank - b.rank || a.index - b.index)
+            .map(({ education }) => education);
 
-        resume.education.forEach((education) => {
+        orderedEducation.forEach((education) => {
 
             const educationItem =
                 document.createElement("div");
@@ -442,6 +450,27 @@ function escapeDisplayHTML(value) {
 
 function escapeDisplayProse(value) {
     return escapeHTML(formatDisplayProse(value));
+}
+
+function educationLevelRank(degree) {
+    const value = String(degree ?? "").toLowerCase();
+
+    if (/\b(?:puc|pre[\s-]?university|intermediate|12(?:th)?|class\s*xii|grade\s*12|higher\s*secondary|senior\s*secondary|10\s*\+\s*2)\b/.test(value)) {
+        return 1;
+    }
+    if (/\b(?:schooling|school\s+(?:education|certificate|level)|ssc|sslc|matric(?:ulation)?|10(?:th)?|class\s*(?:x|10)|grade\s*10|high\s*school|secondary)\b/.test(value)) {
+        return 0;
+    }
+    if (/\b(?:ph\.?\s*d|doctorate|doctoral)\b/.test(value)) {
+        return 4;
+    }
+    if (/\b(?:master(?:'s)?|m\.?\s*tech|m\.?\s*sc|m\.?\s*a|m\.?\s*com|mba|post[\s-]?graduate)\b/.test(value)) {
+        return 3;
+    }
+    if (/\b(?:bachelor(?:'s)?|b\.?\s*tech|b\.?\s*e\.?|b\.?\s*sc\.?|b\.?\s*a\.?|bca|bcom|undergraduate|degree)\b/.test(value)) {
+        return 2;
+    }
+    return 5;
 }
 
 function getSafeExternalURL(value) {
