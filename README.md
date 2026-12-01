@@ -1,6 +1,6 @@
 # Dream CV Resume Builder
 
-**Live application:** [Dream CV](https://resume-builder-frontend-ruddy.vercel.app/)
+**Live webpage:** [Dream CV](https://resume-builder-frontend-ruddy.vercel.app/)
 
 ## Description
 
