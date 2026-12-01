@@ -113,10 +113,11 @@ Serve the `frontend/` folder with any static server (for example VS Code Live Se
 
 ## Deploying
 
-1. **Backend:** set `NODE_ENV=production`, a real `JWT_SECRET`, `DATABASE_URL` (Supabase PostgreSQL connection string), `FRONTEND_URL=https://your-site`, `TRUST_PROXY=1` (one proxy in front), and a verified Resend domain for `RESEND_FROM`.
-2. **Frontend:** set `PRODUCTION_API_BASE` in `frontend/js/config.js` to your HTTPS API origin (or leave it empty if `/api` is proxied from the same origin).
-3. **Host headers:** serve everything over HTTPS and add `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, and `frame-ancestors 'none'` (or `X-Frame-Options: DENY`) on the frontend host. `frame-ancestors` cannot be set from a `<meta>` tag.
-4. **Existing database:** run `backend/supabase/migrations/001_initial.sql` once before starting the migrated backend.
+1. **Backend:** set `NODE_ENV=production`, a real `JWT_SECRET`, `DATABASE_URL` (Supabase PostgreSQL connection string), `FRONTEND_URL` to the frontend's HTTPS origin, `TRUST_PROXY=1` (one proxy in front), and a verified Resend domain for `RESEND_FROM`.
+2. **Vercel:** deploy `backend/` and `frontend/` as separate projects, with each folder as its project's Root Directory. `frontend/vercel.json` routes `/` to the login page and proxies `/api/*` to the backend project; update its destination if the backend's production domain changes. Keep `PRODUCTION_API_BASE` empty while using this proxy. The backend's `FRONTEND_URL` must match the frontend's production origin.
+3. **Other hosts:** set `PRODUCTION_API_BASE` in `frontend/js/config.js` to your HTTPS API origin, or leave it empty if `/api` is proxied from the same origin.
+4. **Host headers:** serve everything over HTTPS and add `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, and `frame-ancestors 'none'` (or `X-Frame-Options: DENY`) on the frontend host. `frame-ancestors` cannot be set from a `<meta>` tag.
+5. **Existing database:** run `backend/supabase/migrations/001_initial.sql` once before starting the migrated backend.
 
 ## Supabase PostgreSQL
 
