@@ -150,6 +150,10 @@ body {
     width: min(100%, 420px);
 }
 
+#clerk-sign-in .cl-socialButtonsBlockButtonBadge {
+    display: none !important;
+}
+
 .auth-clerk-root {
     width: 100%;
 }
