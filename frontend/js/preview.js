@@ -289,7 +289,7 @@ function displayCV(resume) {
                     ${escapeHTML(project.title)}
                 </h3>
 
-                <p>
+                <p class="project-description">
                     ${escapeHTML(project.description)}
                 </p>
 
