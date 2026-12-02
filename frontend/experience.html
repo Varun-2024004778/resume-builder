@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.clerk.accounts.dev https://cdn.protect.clerk.com https://*.client.protect.clerk.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.clerk.accounts.dev https://img.clerk.com; connect-src 'self' http://127.0.0.1:5000 http://localhost:5000 https://*.clerk.accounts.dev https:; worker-src blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.clerk.accounts.dev https://cdn.protect.clerk.com https://*.client.protect.clerk.com https://cdn.vercel-insights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.clerk.accounts.dev https://img.clerk.com; connect-src 'self' http://127.0.0.1:5000 http://localhost:5000 https://*.clerk.accounts.dev https://vitals.vercel-insights.com https:; worker-src blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="css/common.css">
     <title>Work Experience | Dream CV</title>
@@ -48,5 +48,6 @@
     <script src="js/experience.js"></script>
     <script src="js/sidebar.js"></script>
     <script src="js/save.js"></script>
+    <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
 </body>
 </html>
