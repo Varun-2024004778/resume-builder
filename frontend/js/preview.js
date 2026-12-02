@@ -6,6 +6,43 @@ const resumeTemplate =
     localStorage.getItem("resumeTemplate") || "executive";
 const previewContainer =
     document.querySelector(".preview-container");
+const mobilePrintLayoutQuery =
+    window.matchMedia("(max-width: 600px)");
+let isMobileViewport = mobilePrintLayoutQuery.matches;
+let isPrinting = false;
+
+function updatePrintLayout() {
+    if (isPrinting || window.matchMedia("print").matches) {
+        return;
+    }
+
+    isMobileViewport = mobilePrintLayoutQuery.matches;
+    document.body.classList.toggle(
+        "mobile-print-layout",
+        isMobileViewport
+    );
+}
+
+updatePrintLayout();
+
+if (typeof mobilePrintLayoutQuery.addEventListener === "function") {
+    mobilePrintLayoutQuery.addEventListener("change", updatePrintLayout);
+} else {
+    mobilePrintLayoutQuery.addListener(updatePrintLayout);
+}
+
+window.addEventListener("beforeprint", () => {
+    isPrinting = true;
+    document.body.classList.toggle(
+        "mobile-print-layout",
+        isMobileViewport
+    );
+});
+
+window.addEventListener("afterprint", () => {
+    isPrinting = false;
+    updatePrintLayout();
+});
 
 if (previewContainer) {
     previewContainer.classList.add(`template-${resumeTemplate}`);
@@ -522,6 +559,7 @@ document.getElementById("printBtn").addEventListener(
     "click",
     () => {
 
+        updatePrintLayout();
         window.print();
 
     }
