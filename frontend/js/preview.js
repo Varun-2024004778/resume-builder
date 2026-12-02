@@ -8,7 +8,20 @@ const previewContainer =
     document.querySelector(".preview-container");
 const mobilePrintLayoutQuery =
     window.matchMedia("(max-width: 600px)");
-let isMobileViewport = mobilePrintLayoutQuery.matches;
+function isMobilePrintDevice() {
+    const userAgent = navigator.userAgent || "";
+    const isMobileUserAgent =
+        /Android|iPhone|iPad|iPod|Mobile/i.test(userAgent) ||
+        (/Macintosh/i.test(userAgent) && navigator.maxTouchPoints > 1);
+    const screenIsSmall = window.screen &&
+        Math.min(window.screen.width, window.screen.height) <= 600;
+
+    return mobilePrintLayoutQuery.matches ||
+        isMobileUserAgent ||
+        screenIsSmall;
+}
+
+let isMobileViewport = isMobilePrintDevice();
 let isPrinting = false;
 
 function updatePrintLayout() {
@@ -16,7 +29,7 @@ function updatePrintLayout() {
         return;
     }
 
-    isMobileViewport = mobilePrintLayoutQuery.matches;
+    isMobileViewport = isMobilePrintDevice();
     document.body.classList.toggle(
         "mobile-print-layout",
         isMobileViewport
