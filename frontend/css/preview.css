@@ -484,14 +484,6 @@ body {
         line-height: 1.4;
     }
 
-    body.mobile-print-layout .cv-header {
-        text-align: left;
-    }
-
-    body.mobile-print-layout .cv-initials {
-        margin: 0 0 8px;
-    }
-
     body.mobile-print-layout .cv-header h1 {
         font-size: 18pt;
     }
@@ -500,15 +492,20 @@ body {
         overflow-wrap: anywhere;
     }
 
-    body.mobile-print-layout #skillsContainer .skills-list,
-    body.mobile-print-layout #educationContainer,
-    body.mobile-print-layout #projectsContainer,
-    body.mobile-print-layout #certificationsContainer {
+    body.mobile-print-layout #skillsContainer .skills-list {
         display: block;
     }
 
     body.mobile-print-layout #skillsContainer .skills-list {
         padding-left: 0;
+    }
+
+    body.mobile-print-layout #educationContainer,
+    body.mobile-print-layout #projectsContainer,
+    body.mobile-print-layout #certificationsContainer {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px 18px;
     }
 }
 
