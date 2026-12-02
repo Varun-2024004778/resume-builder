@@ -67,7 +67,9 @@ window.addEventListener("storage", (event) => {
     }
 });
 
-if (!document.querySelector(".sidebar")) {
+const currentPage = window.location.pathname.split("/").pop();
+
+if (!document.querySelector(".sidebar") && currentPage !== "dashboard.html") {
     window.CLERK_READY
         .then((Clerk) => {
             if (!Clerk.user) {
@@ -77,9 +79,6 @@ if (!document.querySelector(".sidebar")) {
         .catch(() => {
             window.location.href = "login.html";
         });
-
-    const currentPage =
-        window.location.pathname.split("/").pop();
 
     const aside = document.createElement("aside");
     aside.className = "shared-sidebar";
